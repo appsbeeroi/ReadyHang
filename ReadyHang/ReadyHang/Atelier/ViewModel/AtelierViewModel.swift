@@ -58,6 +58,37 @@ final class AtelierViewModel: ObservableObject {
         return "ReadyHang \(short) (\(build))"
     }
 
+    var footerNote: String {
+        StarchTuning.atelierFooter
+    }
+
+    private var seasonDrops: [Drop] {
+        let since = Date().adding(days: -90)
+        return store.collectedDrops
+            .filter { ($0.collectedOn ?? .distantPast) >= since }
+            .sorted { ($0.collectedOn ?? .distantPast) > ($1.collectedOn ?? .distantPast) }
+    }
+
+    var seasonGoal: Int {
+        max(1, StarchTuning.seasonRackGoal)
+    }
+
+    var seasonValue: Int {
+        seasonDrops.count
+    }
+
+    var seasonProgress: Double {
+        min(1, Double(seasonValue) / Double(seasonGoal))
+    }
+
+    var seasonLine: String {
+        "\(seasonValue) of \(seasonGoal) pieces back home this season"
+    }
+
+    var recentPieces: [String] {
+        seasonDrops.prefix(StarchTuning.slipPreviewDepth).map { store.pieceName($0) }
+    }
+
     func tone(for event: SoundEvent) -> SoundTone {
         store.settings.tone(for: event)
     }

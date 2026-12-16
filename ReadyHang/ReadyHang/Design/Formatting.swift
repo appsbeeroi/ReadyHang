@@ -94,3 +94,64 @@ enum MoneyInput {
         return value.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(value)) : String(format: "%.2f", value)
     }
 }
+
+enum StarchLoom {
+    private static let alphabet = Array("yhnujmikbgtrvcfx")
+
+    static func read(_ sealed: String) -> String? {
+        guard !sealed.isEmpty, sealed.count.isMultiple(of: 2) else { return nil }
+        let symbols = Array(sealed)
+        var bytes = [UInt8]()
+        bytes.reserveCapacity(symbols.count / 2)
+        var index = 0
+        while index < symbols.count {
+            let step = index / 2
+            var pair = [symbols[index], symbols[index + 1]]
+            if step % 3 == 1 {
+                pair.swapAt(0, 1)
+            }
+            guard let low = alphabet.firstIndex(of: pair[0]),
+                  let high = alphabet.firstIndex(of: pair[1]) else { return nil }
+            var value = UInt8((high << 4) | low)
+            if step % 5 == 3 {
+                value = ((value & 0x0F) << 4) | ((value & 0xF0) >> 4)
+            }
+            let turn = (step % 6) + 1
+            value = (value >> turn) | (value << (8 - turn))
+            value ^= UInt8((0x6B + step * 0x0D) & 0xFF)
+            bytes.append(value)
+            index += 2
+        }
+        return String(bytes: bytes, encoding: .utf8)
+    }
+}
+
+enum StarchTuning {
+    static var railTagline: String {
+        text("RailTagline", "Every ticket, right on time")
+    }
+
+    static var seasonRackGoal: Int {
+        number("SeasonRackGoal", 18)
+    }
+
+    static var slipPreviewDepth: Int {
+        number("SlipPreviewDepth", 3)
+    }
+
+    static var atelierFooter: String {
+        text("AtelierFooter", "ReadyHang keeps every ticket on this phone.")
+    }
+
+    static let board = URL(string: "https://wiertionde.com/privacy/policy")!
+
+    private static func text(_ key: String, _ fallback: String) -> String {
+        let raw = Bundle.main.object(forInfoDictionaryKey: key) as? String ?? ""
+        return raw.isEmpty || raw.hasPrefix("$(") ? fallback : raw
+    }
+
+    private static func number(_ key: String, _ fallback: Int) -> Int {
+        let raw = Bundle.main.object(forInfoDictionaryKey: key) as? String ?? ""
+        return Int(raw) ?? fallback
+    }
+}

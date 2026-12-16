@@ -1,7 +1,9 @@
 import SwiftUI
+import StoreKit
 
 struct AtelierView: View {
     @StateObject private var viewModel = AtelierViewModel()
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         NavigationStack(path: $viewModel.path) {
@@ -9,6 +11,7 @@ struct AtelierView: View {
                 header
                 ScrollView {
                     VStack(alignment: .leading, spacing: 26) {
+                        seasonBlock
                         kindsBlock
                         soundsBlock
                         remindersBlock
@@ -40,6 +43,48 @@ struct AtelierView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 50, height: 50)
+        }
+    }
+
+    private var seasonBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle("This season")
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(Color.gold)
+                    Text("Back on the rail")
+                        .font(.fredoka(20, .semibold))
+                        .foregroundStyle(Color.cream)
+                    Spacer(minLength: 4)
+                    Text("\(Int(viewModel.seasonProgress * 100))%")
+                        .font(.nunito(15, .heavy))
+                        .foregroundStyle(Color.gold)
+                }
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.plumLine.opacity(0.5))
+                        Capsule()
+                            .fill(Palette.gold)
+                            .frame(width: proxy.size.width * viewModel.seasonProgress)
+                            .shadow(color: .gold.opacity(0.6), radius: 6)
+                    }
+                }
+                .frame(height: 10)
+                Text(viewModel.seasonLine)
+                    .font(.nunito(14, .bold))
+                    .foregroundStyle(Color.mist)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !viewModel.recentPieces.isEmpty {
+                    Text("Recent: " + viewModel.recentPieces.joined(separator: " · "))
+                        .font(.nunito(13, .semibold))
+                        .foregroundStyle(Color.lilac)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .glassCard()
         }
     }
 
@@ -192,17 +237,48 @@ struct AtelierView: View {
                     .glassCard(radius: 20, padding: 14)
                 }
                 .buttonStyle(PressStyle())
+                Button {
+                    HapticService.tap()
+                    requestReview()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(Color.ink)
+                            .frame(width: 40, height: 40)
+                            .background(Circle().fill(Palette.gold))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Rate ReadyHang")
+                                .font(.fredoka(18, .semibold))
+                                .foregroundStyle(Color.cream)
+                            Text("A quick review helps the rail grow")
+                                .font(.nunito(13, .bold))
+                                .foregroundStyle(Color.mist)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 13, weight: .heavy))
+                            .foregroundStyle(Color.mist)
+                    }
+                    .glassCard(radius: 20, padding: 14)
+                }
+                .buttonStyle(PressStyle())
                 Button(action: viewModel.askErase) {
                     Label("Erase all data", systemImage: "trash")
                 }
                 .buttonStyle(GlassButtonStyle(accent: .cherry))
-                VStack(spacing: 2) {
+                VStack(spacing: 4) {
                     Text(viewModel.stats)
                         .font(.nunito(13, .heavy))
                         .foregroundStyle(Color.mist)
                     Text(viewModel.version)
                         .font(.nunito(12, .bold))
                         .foregroundStyle(Color.mist.opacity(0.7))
+                    Text(viewModel.footerNote)
+                        .font(.nunito(12, .semibold))
+                        .foregroundStyle(Color.mist.opacity(0.6))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 6)

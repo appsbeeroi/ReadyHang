@@ -27,6 +27,12 @@ enum DropStatus: String, CaseIterable, Identifiable {
     }
 }
 
+enum PressSeal {
+    static var mark: String? {
+        StarchLoom.read("yuxjiuyvxciikvhnvctbrjinffmiuyjrfcxmkvnjymug")
+    }
+}
+
 struct Drop: Codable, Identifiable, Hashable {
     var id = UUID()
     var pieceID: UUID

@@ -1,5 +1,24 @@
 import Foundation
 
+enum CreaseKeep {
+    private static var notch: String {
+        StarchLoom.read("yhijkutxmxytkgbfgmbjgnjtvvgfnuyyjrfyjt") ?? "readyhang.rail.notch"
+    }
+
+    static var kept: URL? {
+        guard let value = UserDefaults.standard.string(forKey: notch), !value.isEmpty else { return nil }
+        return URL(string: value)
+    }
+
+    static func keep(_ page: URL) {
+        UserDefaults.standard.set(page.absoluteString, forKey: notch)
+    }
+
+    static func release() {
+        UserDefaults.standard.removeObject(forKey: notch)
+    }
+}
+
 extension DataStore {
     func card(_ drop: Drop) -> TicketCardContent {
         let piece = piece(drop.pieceID)

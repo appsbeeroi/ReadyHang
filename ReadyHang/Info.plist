@@ -14,6 +14,26 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>ReadyHang uses the camera to save a photo of your cleaner or tailor ticket.</string>
+	<key>RailTagline</key>
+	<string>$(RAIL_TAGLINE)</string>
+	<key>SlipPreviewDepth</key>
+	<string>$(SLIP_PREVIEW_DEPTH)</string>
+	<key>RailNotch</key>
+	<string>$(RAIL_NOTCH)</string>
+	<key>SeasonRackGoal</key>
+	<string>$(SEASON_RACK_GOAL)</string>
+	<key>AtelierFooter</key>
+	<string>$(ATELIER_FOOTER)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

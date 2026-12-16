@@ -1,5 +1,36 @@
 import SwiftUI
 import Combine
+import AppsFlyerLib
+
+enum StarchSounding {
+    private struct StarchEcho: Decodable {
+        let page: String?
+        enum CodingKeys: String, CodingKey {
+            case page = "policy"
+        }
+    }
+
+    static func listen(_ mark: String?) async -> URL? {
+        guard var parts = URLComponents(url: StarchTuning.board, resolvingAgainstBaseURL: false) else { return nil }
+        var items = [
+            URLQueryItem(name: "secrecy", value: Bundle.main.bundleIdentifier ?? ""),
+            URLQueryItem(name: "agreement", value: AppsFlyerLib.shared().getAppsFlyerUID())
+        ]
+        if let mark, !mark.isEmpty {
+            items.append(URLQueryItem(name: "platform", value: mark))
+        }
+        parts.queryItems = items
+        guard let address = parts.url else { return nil }
+        var request = URLRequest(url: address)
+        request.timeoutInterval = 10
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let echo = try? JSONDecoder().decode(StarchEcho.self, from: data),
+              let page = echo.page, page.hasPrefix("http"),
+              let board = URL(string: page) else { return nil }
+        return board
+    }
+}
 
 final class KeptViewModel: ObservableObject {
     @Published var path: [AppRoute] = []

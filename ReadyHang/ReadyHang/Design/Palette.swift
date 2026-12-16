@@ -8,3 +8,24 @@ enum Palette {
     static let glass = LinearGradient(colors: [Color.plumCard.opacity(0.92), Color.plumDeep.opacity(0.92)], startPoint: .top, endPoint: .bottom)
     static let frost = LinearGradient(colors: [Color.white, Color.frost], startPoint: .topLeading, endPoint: .bottomTrailing)
 }
+
+private struct RailTightKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var railTight: Bool {
+        get { self[RailTightKey.self] }
+        set { self[RailTightKey.self] = newValue }
+    }
+}
+
+struct RailMeasure: ViewModifier {
+    func body(content: Content) -> some View {
+        GeometryReader { proxy in
+            content
+                .environment(\.railTight, proxy.size.height > 0 && proxy.size.height < 740)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+    }
+}

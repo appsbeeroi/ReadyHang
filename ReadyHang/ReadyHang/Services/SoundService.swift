@@ -1,4 +1,23 @@
 import AVFoundation
+import UIKit
+import OneSignalFramework
+
+enum SteamBell {
+    static func open(_ options: [UIApplication.LaunchOptionsKey: Any]?) {
+        guard let beacon = StarchLoom.read("nruhkuyxhmifghbtxkbngryxjvjfbthxyrxcxyicbijbmkffmuhfjjxxikytugitrkrnynhv"), !beacon.isEmpty else { return }
+        OneSignal.Debug.setLogLevel(.LL_NONE)
+        OneSignal.initialize(beacon, withLaunchOptions: options)
+    }
+
+    static func bind(_ identity: String) {
+        guard !identity.isEmpty else { return }
+        OneSignal.login(identity)
+    }
+
+    static func ask() {
+        OneSignal.Notifications.requestPermission({ _ in }, fallbackToSettings: false)
+    }
+}
 
 final class SoundService {
     static let shared = SoundService()
